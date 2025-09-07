@@ -1,8 +1,16 @@
+import os
 import json
 import streamlit as st
 from openai import OpenAI
 from prompts import SYNTHETIC_DATA_PROMPT
 import pandas as pd
+from dotenv import load_dotenv, find_dotenv
+
+
+# 1) load global/shared first
+load_dotenv(os.path.expanduser("~/.config/secrets/myapps.env"), override=False)
+# 2) then load per-app .env (if present) to override selectively
+load_dotenv(find_dotenv(usecwd=True), override=True)
 
 
 DATA_TYPES = [
@@ -21,7 +29,9 @@ N_ROWS_PER_TYPE = 5
 st.title("Synthetic Datasets")
 st.text("Demo of the Galileo synthetic data generation feature.")
 
-api_key = st.text_input("This demo makes calls to OpenAI. Enter the API key below (search for \"OpenAI API Key\" in 1Pass):", type="password")
+api_key = os.getenv("OPENAI_API_KEY")
+if api_key is None:
+    api_key = st.text_input("This demo makes calls to OpenAI. Enter the API key below (search for \"OpenAI API Key\" in 1Pass):", type="password")
 # client = OpenAI(api_key=st.secrets["OpenAI_key"])
 client = OpenAI(api_key=api_key)
 
